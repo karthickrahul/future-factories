@@ -28,6 +28,16 @@ The 21 cycle states are not documented in the dataset – which robot works in w
 
 ![I-MR cycle time](outputs/fig5_imr_cycle_time.png)
 ![I-MR S09](outputs/fig7_imr_s09.png)
+
+## Key findings (Phase 3a – Sensor fault detection)
+- A simple rule (10 s rolling median, alarm when the signal stays **below 10 % of its normal level for ≥ 10 s**) detects the **R02 gripper potentiometer failure automatically**. The alarm starts at 18:19:30 UTC and is **confirmed at 18:19:40, 15 s after the documented failure** (18:19:25).
+- **No false alarms on R01, R03 or R04.** The smallest margin is on R04, whose gripper-open dips reach 17 % of normal against the 10 % threshold.
+- The alarm holds for the rest of the run: the median filter removes short raw spikes in the failed signal (≤ 1.5 s). The rule needs no training data and is simple enough for a PLC or edge device.
+- **Open question:** at about 14:45 UTC, R02's resting level jumped from about 11,780 to about 14,100, and its regular gripper-open dips stopped. The dataset does not say why, so it is unclear whether this is linked to the later failure.
+
+![Gripper signals](outputs/fig8_gripper_signals.png)
+![R02 failure detection](outputs/fig9_r02_failure_detection.png)
+
 ## Project structure
 ```
 
@@ -44,13 +54,19 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
-Then open `notebooks/Phase1_Cycle_Time_Study.ipynb` and run all cells.
-Update `DATA_DIR` and `OUT_DIR` in the first cell to your folder paths.
+Then open the notebooks in `notebooks/` and run all cells of each, in this order:
+
+1. `Phase1_Cycle_Time_Study.ipynb` – reads the raw data, builds the state-time table and saves cached copies of the data (`outputs/_cache_*.pkl`)
+2. `Phase2_SPC.ipynb` – uses the state-time table from Phase 1
+3. `Phase3_Anomaly_Detection.ipynb` – uses the cached robot data from Phase 1 (reads the Excel files itself if the cache is missing)
+
+No path editing is needed: all notebooks use relative paths (`../data`, `../outputs`), so run them from the `notebooks/` folder (VS Code and Jupyter do this by default).
 
 ## Roadmap
 - [x] Phase 1 – Cycle-time study (state-time table, bottlenecks, slow-cycle analysis)
 - [x] Phase 2 – SPC: I-MR control charts and process capability
-- [ ] Phase 3 – Anomaly detection (sensor fault, missing-part images)
+- [x] Phase 3a – Sensor fault detection (R02 gripper potentiometer failure, false-alarm check)
+- [ ] Phase 3b – Missing-part image classification
 - [ ] Phase 4 – Improvement scenarios with discrete-event simulation
 
 ## Data source & licence
