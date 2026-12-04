@@ -38,11 +38,22 @@ The 21 cycle states are not documented in the dataset – which robot works in w
 ![Gripper signals](outputs/fig8_gripper_signals.png)
 ![R02 failure detection](outputs/fig9_r02_failure_detection.png)
 
+## Key findings (Phase 3b – Image data)
+- **Data integration:** the camera clock is US Eastern time (UTC−4) and **lags the PLC by a constant 9.9 s** (std 0.19 s), so image records are matched to cycles via the PLC signal `CycleState`, not by timestamp.
+- **Labels verified:** the cycle numbers derived from `CycleState` match the PLC cycle counter in **all 93 cycles**. Each image pair gets its defect scenario from the Phase 1 table.
+- **Negative result – missing parts are not detectable in the images.** In the assembly-area crop, Normal vs missing-part frames differ by a mean grayscale difference of only **≈ 5** (0–255). The difference does not grow with the number of missing parts.
+- **Control:** two *Normal* cycles (11 vs 88) differ by **5.92 (cam0) and 6.74 (cam1)**, which is more than any scenario difference. A classifier would learn noise or time-of-day effects, so **no model was trained**. A possible follow-up is recognising the cycle state from images, because robot positions differ clearly between states.
+
 ## Project structure
 ```
 
 data/                 raw analog sensor data (7 files)
 notebooks/            analysis notebooks
+  Phase1_Cycle_Time_Study.ipynb    cycle-time study: state-time table, bottlenecks, slow cycles
+  Phase2_SPC.ipynb                 SPC: I-MR control charts and process capability
+  Phase3_Anomaly_Detection.ipynb   Phase 3a: R02 gripper sensor fault detection
+  Phase3b_Explore_Images.ipynb     Phase 3b step 1: image data, clock offset, cycle labels (Kaggle)
+  Phase3b_Step2a_Frames.ipynb      Phase 3b step 2a: frames, crops, control – negative result (Kaggle)
 outputs/              charts and the state-time table (Excel)
 requirements.txt      Python libraries used
 ```
@@ -60,13 +71,19 @@ Then open the notebooks in `notebooks/` and run all cells of each, in this order
 2. `Phase2_SPC.ipynb` – uses the state-time table from Phase 1
 3. `Phase3_Anomaly_Detection.ipynb` – uses the cached robot data from Phase 1 (reads the Excel files itself if the cache is missing)
 
-No path editing is needed: all notebooks use relative paths (`../data`, `../outputs`), so run them from the `notebooks/` folder (VS Code and Jupyter do this by default).
+No path editing is needed: these notebooks use relative paths (`../data`, `../outputs`), so run them from the `notebooks/` folder (VS Code and Jupyter do this by default).
+
+**Phase 3b runs on Kaggle, not locally** (the image data is too large for the repository). In each Phase 3b notebook, attach these inputs, then run all cells:
+- the three parts of the multi-modal dataset (`ff-2024-08-13-multi-modal-dataset`)
+- the Phase 1 table `phase1_state_time_table.xlsx` (from `outputs/`), uploaded as a Kaggle dataset
+
+Run `Phase3b_Explore_Images.ipynb` first, then `Phase3b_Step2a_Frames.ipynb`. Each one reads its inputs from `/kaggle/input` and does not need the other's output.
 
 ## Roadmap
 - [x] Phase 1 – Cycle-time study (state-time table, bottlenecks, slow-cycle analysis)
 - [x] Phase 2 – SPC: I-MR control charts and process capability
 - [x] Phase 3a – Sensor fault detection (R02 gripper potentiometer failure, false-alarm check)
-- [ ] Phase 3b – Missing-part image classification
+- [x] Phase 3b – Missing-part image classification (negative result: missing parts not detectable in images)
 - [ ] Phase 4 – Improvement scenarios with discrete-event simulation
 
 ## Data source & licence
