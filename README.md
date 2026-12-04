@@ -44,6 +44,10 @@ The 21 cycle states are not documented in the dataset – which robot works in w
 - **Negative result – missing parts are not detectable in the images.** In the assembly-area crop, Normal vs missing-part frames differ by a mean grayscale difference of only **≈ 5** (0–255). The difference does not grow with the number of missing parts.
 - **Control:** two *Normal* cycles (11 vs 88) differ by **5.92 (cam0) and 6.74 (cam1)**, which is more than any scenario difference. A classifier would learn noise or time-of-day effects, so **no model was trained**. A possible follow-up is recognising the cycle state from images, because robot positions differ clearly between states.
 
+![Crop and difference image, camera 1, state 8](outputs/fig10_phase3b_crop_diff_cam1_s08.jpg)
+
+*Camera 1, cycle state 8: the same crop for Normal and the three missing-part scenarios, and on the right the difference Normal vs all three missing. The difference is spread-out noise, not a spot where parts are missing.*
+
 ## Project structure
 ```
 
