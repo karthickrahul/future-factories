@@ -48,6 +48,15 @@ The 21 cycle states are not documented in the dataset – which robot works in w
 
 *Camera 1, cycle state 8: the same crop for Normal and the three missing-part scenarios, and on the right the difference Normal vs all three missing. The difference is spread-out noise, not a spot where parts are missing.*
 
+## Key findings (Phase 4 – Simulation)
+- **The baseline model reproduces the measured run**: the simulated median cycle time is **295.5 s**, against **295.4 s** measured. A hold-out check showed that the share of slow cycles is **not stable within the run**, so the scenario results below are **relative changes vs the baseline**, not absolute forecasts.
+- **Shorter S09** (no robot motion): **−25 % → +7.6 %** cycles per 8 h, **−50 % → +16.4 %**. Whether S09 can be shortened that much is an open question, because the dataset does not show what S09 consists of.
+- **No disturbances → +3.9 %**, about **3–4 cycles per shift**. This is what the slow cycles cost.
+- **Robot utilisation is only 7–33 %**. The cell is limited by its **one-tray, sequential operation**, not by robot capacity.
+- **Theoretical:** a **second tray → +93 %**, a **third → +171 %**. With three trays, **R02 becomes the bottleneck (90 % busy)**. This only holds if the layout, conveyor and PLC allow more than one tray in the cell, which needs a feasibility study.
+
+![Improvement scenarios vs baseline](outputs/fig11_phase4_scenarios.png)
+
 ## Project structure
 ```
 
@@ -58,6 +67,7 @@ notebooks/            analysis notebooks
   Phase3_Anomaly_Detection.ipynb   Phase 3a: R02 gripper sensor fault detection
   Phase3b_Explore_Images.ipynb     Phase 3b step 1: image data, clock offset, cycle labels (Kaggle)
   Phase3b_Step2a_Frames.ipynb      Phase 3b step 2a: frames, crops, control – negative result (Kaggle)
+  Phase4_Simulation.ipynb          Phase 4: SimPy model, validation, hold-out check, improvement scenarios
 outputs/              charts and the state-time table (Excel)
 requirements.txt      Python libraries used
 ```
@@ -74,6 +84,7 @@ Then open the notebooks in `notebooks/` and run all cells of each, in this order
 1. `Phase1_Cycle_Time_Study.ipynb` – reads the raw data, builds the state-time table and saves cached copies of the data (`outputs/_cache_*.pkl`)
 2. `Phase2_SPC.ipynb` – uses the state-time table from Phase 1
 3. `Phase3_Anomaly_Detection.ipynb` – uses the cached robot data from Phase 1 (reads the Excel files itself if the cache is missing)
+4. `Phase4_Simulation.ipynb` – uses the state-time table from Phase 1 (`outputs/phase1_state_time_table.xlsx`); takes about 2–3 min to run
 
 No path editing is needed: these notebooks use relative paths (`../data`, `../outputs`), so run them from the `notebooks/` folder (VS Code and Jupyter do this by default).
 
@@ -88,7 +99,7 @@ Run `Phase3b_Explore_Images.ipynb` first, then `Phase3b_Step2a_Frames.ipynb`. Ea
 - [x] Phase 2 – SPC: I-MR control charts and process capability
 - [x] Phase 3a – Sensor fault detection (R02 gripper potentiometer failure, false-alarm check)
 - [x] Phase 3b – Missing-part image classification (negative result: missing parts not detectable in images)
-- [ ] Phase 4 – Improvement scenarios with discrete-event simulation
+- [x] Phase 4 – Improvement scenarios with discrete-event simulation
 
 ## Data source & licence
 Data: *Analog and Multi-modal Manufacturing Datasets Acquired on the Future Factories Platform V2*,
