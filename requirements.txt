@@ -33,6 +33,7 @@ Pygments==2.21.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
 pyzmq==27.3.0
+simpy==4.1.2
 stack-data==0.6.3
 tornado==6.6.1
 traitlets==5.16.1
