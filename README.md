@@ -1,5 +1,24 @@
 # Robotic Assembly Cell – Data-Driven Cycle-Time Study
 
+**Data-driven analysis and improvement of a 4-robot assembly cell, using 8 hours of open industrial sensor and camera data.**
+
+**Problem:** Where does the cycle time go, how stable is the process, and how could output be increased?
+
+**Key results**
+- **Median cycle time 295 s.** Two states take over 50 % of every cycle: S08 assembly and S09 conveyor/wait, in which no robot moves.
+- **SPC:** the undisturbed process is very stable (**Cpk 4.15** against an assumed 300 s target), yet **20 %** of cycles exceed 300 s. The losses come from disturbances, not normal variation.
+- **Sensor fault detection:** the R02 gripper sensor failure was detected automatically **15 s** after it occurred, with no false alarms on the other robots.
+- **Data integration:** found and corrected a constant **9.9 s** clock offset between camera and PLC data. Tested whether missing parts are visible in the images: with a control comparison, they are not (documented negative result, no model trained).
+- **Simulation** (SimPy, validated against the measured run): halving S09 gives **+16 %** output per shift, removing disturbances **+4 %**. Robots are only **7–33 %** busy, so the one-tray design limits output; a second tray could in theory give up to **+93 %**, if layout and control allow it.
+
+**Methods & tools:** time study, bottleneck analysis, SPC (I-MR, Cpk), anomaly detection, discrete-event simulation · Python (pandas, matplotlib, SimPy), Jupyter, Git/GitHub, Kaggle.
+
+*Built with AI-assisted coding (Claude Code); I designed the analysis, verified every result and managed the project.*
+
+**Contents:** [Phase 1 – Cycle time](#key-findings-phase-1) · [Phase 2 – SPC](#key-findings-phase-2--spc) · [Phase 3a – Fault detection](#key-findings-phase-3a--sensor-fault-detection) · [Phase 3b – Image data](#key-findings-phase-3b--image-data) · [Phase 4 – Simulation](#key-findings-phase-4--simulation) · [Project structure](#project-structure) · [How to run](#how-to-run) · [Data source & licence](#data-source--licence)
+
+---
+
 Cycle-time analysis of a 4-robot assembly cell using open industrial sensor data (8-hour run, 92 complete cycles).
 The goal is to find where cycle time goes, what varies, and where improvement potential lies – the way an
 industrial engineer would approach a real production line.
